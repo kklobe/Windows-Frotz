@@ -22,7 +22,7 @@ void end_of_sound(zword routine);
 #define MINIMP3_NO_STDIO
 #define MINIMP3_IMPLEMENTATION
 #pragma warning(push)
-#pragma warning(disable : 4244 4456)
+#pragma warning(disable : 4244 4267 4456)
 #include "minimp3_ex.h"
 #pragma warning(pop)
 
@@ -899,8 +899,9 @@ size_t FrotzSoundOGG::VorbisRead(void* ptr, size_t byteSize, size_t sizeToRead, 
 {
   FrotzSoundOGG* sound = (FrotzSoundOGG*)src;
 
-  int read = sizeToRead;
-  int maxRead = (sound->m_data + sound->m_length - sound->m_renderPtr) / byteSize;
+  size_t read = sizeToRead;
+  size_t remaining = static_cast<size_t>(sound->m_data + sound->m_length - sound->m_renderPtr);
+  size_t maxRead = byteSize == 0 ? 0 : remaining / byteSize;
   if (read > maxRead)
     read = maxRead;
 
@@ -937,7 +938,7 @@ long FrotzSoundOGG::VorbisTell(void* src)
 {
   FrotzSoundOGG* sound = (FrotzSoundOGG*)src;
 
-  return sound->m_renderPtr - sound->m_data;
+  return static_cast<long>(sound->m_renderPtr - sound->m_data);
 }
 
 /////////////////////////////////////////////////////////////////////////////
@@ -1008,11 +1009,13 @@ void FrotzSoundMP3::WriteSampleData(unsigned char* sample, int len)
   int current = 0;
   while (current < len)
   {
-    size_t read = mp3dec_ex_read(&(m_impl->decoder),
-      (mp3d_sample_t *)sample,len / sizeof(mp3d_sample_t));
-    read *= sizeof(mp3d_sample_t);
-    if (read > 0)
-      current += read;
+    size_t remaining = static_cast<size_t>(len - current);
+    size_t samplesToRead = remaining / sizeof(mp3d_sample_t);
+    size_t samplesRead = mp3dec_ex_read(&(m_impl->decoder),
+      (mp3d_sample_t *)(sample + current),samplesToRead);
+    size_t bytesRead = samplesRead * sizeof(mp3d_sample_t);
+    if (bytesRead > 0)
+      current += static_cast<int>(bytesRead);
     else
     {
       if (m_repeat > 0)

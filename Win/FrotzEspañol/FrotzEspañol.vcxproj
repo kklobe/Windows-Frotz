@@ -78,6 +78,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
   </PropertyGroup>
+  <!-- Keep the localized DLL name; FrotzApp loads it with LoadLibraryW. -->
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
     <ClCompile>
       <Optimization>Disabled</Optimization>
@@ -90,6 +91,7 @@
       <DebugInformationFormat>EditAndContinue</DebugInformationFormat>
     </ClCompile>
     <Link>
+      <AdditionalOptions>/IGNORE:4232 %(AdditionalOptions)</AdditionalOptions>
       <OutputFile>$(OutDir)FrotzEspañol.dll</OutputFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)FrotzEspañol.pdb</ProgramDatabaseFile>
@@ -110,6 +112,7 @@
       <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
     </ClCompile>
     <Link>
+      <AdditionalOptions>/IGNORE:4232 %(AdditionalOptions)</AdditionalOptions>
       <OutputFile>$(OutDir)FrotzEspañol.dll</OutputFile>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <ProgramDatabaseFile>$(OutDir)FrotzEspañol.pdb</ProgramDatabaseFile>
@@ -132,6 +135,7 @@
       <DebugInformationFormat />
     </ClCompile>
     <Link>
+      <AdditionalOptions>/IGNORE:4232 %(AdditionalOptions)</AdditionalOptions>
       <OutputFile>$(OutDir)FrotzEspañol.dll</OutputFile>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>
@@ -158,6 +162,7 @@
       </DebugInformationFormat>
     </ClCompile>
     <Link>
+      <AdditionalOptions>/IGNORE:4232 %(AdditionalOptions)</AdditionalOptions>
       <OutputFile>$(OutDir)FrotzEspañol.dll</OutputFile>
       <GenerateDebugInformation>false</GenerateDebugInformation>
       <SubSystem>Windows</SubSystem>

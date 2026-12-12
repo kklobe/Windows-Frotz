@@ -612,7 +612,7 @@ extern "C" zchar os_read_line(int max, zchar *buf, int timeout, int width, int c
       pos = prev_pos;
   }
   else
-    pos = wcslen((LPCWSTR)buf);
+    pos = static_cast<int>(wcslen((LPCWSTR)buf));
 
   // Find the input history position
   int history = 0;
@@ -621,7 +621,7 @@ extern "C" zchar os_read_line(int max, zchar *buf, int timeout, int width, int c
 
   // Draw the input line
   CPoint point = theWnd->GetTextPoint();
-  point.x -= theWnd->GetTextWidth(buf,wcslen((LPCWSTR)buf));
+  point.x -= theWnd->GetTextWidth(buf,static_cast<INT_PTR>(wcslen((LPCWSTR)buf)));
   theWnd->DrawInput(buf,pos,point,width,true);
 
   InputTimer timer(timeout);
@@ -719,7 +719,7 @@ extern "C" zchar os_read_line(int max, zchar *buf, int timeout, int width, int c
             if ((int)wcslen((LPCWSTR)buf) < max)
             {
               // Get the width of the new input line
-              int len = theWnd->GetTextWidth(buf,wcslen((LPCWSTR)buf));
+              int len = theWnd->GetTextWidth(buf,static_cast<INT_PTR>(wcslen((LPCWSTR)buf)));
               len += theWnd->GetCharWidth(c);
               len += theWnd->GetCharWidth('0');
 
@@ -754,7 +754,7 @@ extern "C" zchar os_read_line(int max, zchar *buf, int timeout, int width, int c
             break;
           case VK_END:
             // Move the cursor to the end of the line
-            pos = wcslen((LPCWSTR)buf);
+            pos = static_cast<int>(wcslen((LPCWSTR)buf));
             theWnd->DrawInput(buf,pos,point,width,true);
             break;
           case VK_TAB:
@@ -1130,7 +1130,7 @@ extern "C" int os_string_width(const zchar *s)
 
   // If there are no changes, just get the width of the string
   if (changes == false)
-    width = theWnd->GetTextWidth(s,wcslen((LPCWSTR)s));
+    width = theWnd->GetTextWidth(s,static_cast<INT_PTR>(wcslen((LPCWSTR)s)));
   else
   {
     // Get the width of a space

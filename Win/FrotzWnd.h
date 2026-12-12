@@ -114,7 +114,7 @@ public:
   // Add a string of input key press
   void InputString(const char* s);
   // Add an virtual key press
-  bool InputVirtualKey(unsigned int c);
+  bool InputVirtualKey(WPARAM c);
   // Add an input Z-code key press
   void InputZcodeKey(unsigned int c);
   // Add an input mouse press
@@ -178,9 +178,9 @@ public:
   // Write a Unicode string without any font adjustment
   void WriteSimpleText(LPCWSTR text);
   // Write a Unicode string
-  void WriteText(const unsigned short* text, int len);
+  void WriteText(const unsigned short* text, INT_PTR len);
   // Get the width of a Unicode string
-  int GetTextWidth(const unsigned short* text, int len);
+  int GetTextWidth(const unsigned short* text, INT_PTR len);
   // Get the width of a Unicode character
   int GetCharWidth(unsigned short c);
   // Get the height of the font
@@ -239,9 +239,9 @@ protected:
   };
 
   // Correct the case of part of a string
-  int RecaseString(unsigned short* buffer, UnicodeString& match);
+  INT_PTR RecaseString(unsigned short* buffer, UnicodeString& match);
   // Compare two Unicode strings
-  bool CompareUnicode(unsigned short* s1, unsigned short* s2, int len);
+  bool CompareUnicode(unsigned short* s1, unsigned short* s2, INT_PTR len);
 
   // If necessary, create the display bitmap
   bool CreateBitmap(CSize size);

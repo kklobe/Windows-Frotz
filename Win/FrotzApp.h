@@ -253,7 +253,7 @@ protected:
   bool m_speak;
   CString m_speechVoice;
   int m_speechRate;
-  int m_spokenIndex;
+  INT_PTR m_spokenIndex;
 
   bool m_wantRestart;
 };

@@ -387,29 +387,29 @@ void FrotzApp::RegisterFileTypes(void)
 // Load an international version of resources
 void FrotzApp::LoadInternationalResources(void)
 {
-  const char* resDllName = NULL;
+  LPCWSTR resDllName = NULL;
   switch (PRIMARYLANGID(::GetUserDefaultLangID()))
   {
   case LANG_FRENCH:
-    resDllName = "FrotzFrançais.dll";
+    resDllName = L"FrotzFran\u00E7ais.dll";
     break;
   case LANG_GERMAN:
-    resDllName = "FrotzDeutsch.dll";
+    resDllName = L"FrotzDeutsch.dll";
     break;
   case LANG_ITALIAN:
-    resDllName = "FrotzItaliano.dll";
+    resDllName = L"FrotzItaliano.dll";
     break;
   case LANG_RUSSIAN:
-    resDllName = "FrotzRussian.dll";
+    resDllName = L"FrotzRussian.dll";
     break;
   case LANG_SPANISH:
-    resDllName = "FrotzEspañol.dll";
+    resDllName = L"FrotzEspa\u00F1ol.dll";
     break;
   }
 
   if (resDllName != NULL)
   {
-    HINSTANCE dll = ::LoadLibrary(resDllName);
+    HINSTANCE dll = ::LoadLibraryW(resDllName);
     if (dll != NULL)
     {
       typedef BOOL(*TRANSLATE_ISENABLED)(VOID);
@@ -1205,7 +1205,7 @@ void FrotzApp::ScrollbackChar(unsigned short c)
 // Remove characters from the scrollback buffer
 void FrotzApp::ScrollbackRemove(int remove)
 {
-  int size = m_scrollback.GetSize() - remove;
+  INT_PTR size = m_scrollback.GetSize() - remove;
   if (size < 0)
     size = 0;
   m_scrollback.SetSize(size,8192);
@@ -1230,8 +1230,10 @@ void FrotzApp::SpeakText(void)
 
       // Copy the text to be spoken
       CStringW text;
-      text.Preallocate(m_scrollback.GetSize()-m_spokenIndex+1);
-      for (int i = m_spokenIndex; i < m_scrollback.GetSize(); i++)
+      INT_PTR textLength = m_scrollback.GetSize()-m_spokenIndex;
+      if (textLength < INT_MAX)
+        text.Preallocate(static_cast<int>(textLength+1));
+      for (INT_PTR i = m_spokenIndex; i < m_scrollback.GetSize(); i++)
       {
         unsigned short c = m_scrollback.GetAt(i);
         switch (c)
@@ -1542,7 +1544,19 @@ void FrotzApp::OnViewOptions()
 
 void FrotzApp::OnViewScrollback()
 {
-  ScrollbackDialog dialog((LPCWSTR)m_scrollback.GetData(),m_scrollback.GetSize(),AfxGetMainWnd());
+  INT_PTR textLength = m_scrollback.GetSize();
+  const INT_PTR maxTextLength = static_cast<INT_PTR>(INT_MAX) /
+    static_cast<INT_PTR>(sizeof(WCHAR));
+  INT_PTR textOffset = 0;
+  if (textLength > maxTextLength)
+  {
+    textOffset = textLength - maxTextLength;
+    textLength = maxTextLength;
+  }
+  LPCWSTR text = (LPCWSTR)m_scrollback.GetData();
+  if (text != NULL)
+    text += textOffset;
+  ScrollbackDialog dialog(text,static_cast<int>(textLength),AfxGetMainWnd());
   dialog.DoModal();
 }
 

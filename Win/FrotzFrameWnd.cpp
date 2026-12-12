@@ -379,8 +379,8 @@ void FrotzFrameWnd::OnEditPaste()
       LPWSTR text = (LPWSTR)::GlobalLock(handle);
       if (text)
       {
-        int len = wcslen(text);
-        for (int i = 0; i < len; i++)
+        size_t len = wcslen(text);
+        for (size_t i = 0; i < len; i++)
           m_clientWnd->InputUnicode(text[i]);
         ::GlobalUnlock(handle);
       }
@@ -390,8 +390,8 @@ void FrotzFrameWnd::OnEditPaste()
       LPSTR text = (LPSTR)::GlobalLock(handle);
       if (text)
       {
-        int len = strlen(text);
-        for (int i = 0; i < len; i++)
+        size_t len = strlen(text);
+        for (size_t i = 0; i < len; i++)
         {
           unsigned short unicode;
           if (::MultiByteToWideChar(CP_ACP,MB_PRECOMPOSED,text+i,1,(LPWSTR)&unicode,1) > 0)

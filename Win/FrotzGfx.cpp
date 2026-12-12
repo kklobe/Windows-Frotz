@@ -356,7 +356,7 @@ namespace {
 struct PNGData
 {
   BYTE* gfxData;
-  ULONG offset;
+  png_size_t offset;
 };
 
 void readPNGData(png_structp png_ptr, png_bytep data, png_size_t length)

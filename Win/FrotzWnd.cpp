@@ -305,8 +305,12 @@ void FrotzWnd::InputString(const char* s)
 }
 
 // Add an virtual key press
-bool FrotzWnd::InputVirtualKey(unsigned int c)
+bool FrotzWnd::InputVirtualKey(WPARAM key)
 {
+  if (key > 0xFFFF)
+    return false;
+  unsigned int c = static_cast<unsigned int>(key);
+
   // Is the Ctrl key down?
   bool ctrl = (::GetKeyState(VK_CONTROL) & 0x8000) != 0;
   switch (c)
@@ -453,7 +457,7 @@ void FrotzWnd::DrawInput(unsigned short* buffer, int pos, const CPoint& point, i
 
   // Display the input
   SetTextPoint(point);
-  WriteText(buffer,wcslen((LPCWSTR)buffer));
+  WriteText(buffer,static_cast<INT_PTR>(wcslen((LPCWSTR)buffer)));
 
   if (cursor)
   {
@@ -512,29 +516,29 @@ void FrotzWnd::AddToInputHistory(unsigned short* buffer)
 // Store the last input line
 void FrotzWnd::SetLastInput(unsigned short* buffer)
 {
-  int len = wcslen((LPCWSTR)buffer);
+  INT_PTR len = static_cast<INT_PTR>(wcslen((LPCWSTR)buffer));
   m_lastInput.SetSize(0,len);
-  for (int i = 0; i < len; i++)
+  for (INT_PTR i = 0; i < len; i++)
     m_lastInput.Add(buffer[i]);
 }
 
 // Attempt to correct the case of an input line
 void FrotzWnd::RecaseInput(unsigned short* buffer)
 {
-  int pos = 0;
+  INT_PTR pos = 0;
   pos += RecaseString(buffer+pos,m_lastInput);
   pos += RecaseString(buffer+pos,m_lastOutput);
 }
 
 // Correct the case of part of a string
-int FrotzWnd::RecaseString(unsigned short* buffer, UnicodeString& match)
+INT_PTR FrotzWnd::RecaseString(unsigned short* buffer, UnicodeString& match)
 {
-  int len = match.GetSize();
-  if ((int)wcslen((LPCWSTR)buffer) >= len)
+  INT_PTR len = match.GetSize();
+  if (wcslen((LPCWSTR)buffer) >= static_cast<size_t>(len))
   {
     if (CompareUnicode(buffer,match.GetData(),len))
     {
-      memcpy(buffer,match.GetData(),sizeof(unsigned short) * len);
+      memcpy(buffer,match.GetData(),sizeof(unsigned short) * static_cast<size_t>(len));
       return len;
     }
   }
@@ -542,9 +546,9 @@ int FrotzWnd::RecaseString(unsigned short* buffer, UnicodeString& match)
 }
 
 // Compare two Unicode strings
-bool FrotzWnd::CompareUnicode(unsigned short* s1, unsigned short* s2, int len)
+bool FrotzWnd::CompareUnicode(unsigned short* s1, unsigned short* s2, INT_PTR len)
 {
-  for (int i = 0; i < len; i++)
+  for (INT_PTR i = 0; i < len; i++)
   {
     if (unicode_tolower(s1[i]) != unicode_tolower(s2[i]))
       return false;
@@ -579,12 +583,12 @@ void FrotzWnd::FlushText(void)
   if (m_pendingText.GetSize() > 0)
   {
     // Write the output string to the bitmap
-    int len = m_pendingText.GetSize();
+    INT_PTR len = m_pendingText.GetSize();
     WriteText(m_pendingText.GetData(),len);
 
     // Store the output string
     m_lastOutput.SetSize(0,len);
-    for (int i = 0; i < len; i++)
+    for (INT_PTR i = 0; i < len; i++)
       m_lastOutput.Add(m_pendingText[i]);
 
     m_pendingText.RemoveAll();
@@ -677,7 +681,8 @@ COLORREF FrotzWnd::GetPixel(POINT p)
 // Write a Unicode string without any font adjustment
 void FrotzWnd::WriteSimpleText(LPCWSTR text)
 {
-  int len = wcslen(text);
+  size_t textLength = wcslen(text);
+  int len = textLength > INT_MAX ? INT_MAX : static_cast<int>(textLength);
   CSize size(0,0);
   ::GetTextExtentPoint32W(m_dc.GetSafeHdc(),text,len,&size);
   size.cy = m_fontSize.cy;
@@ -687,59 +692,61 @@ void FrotzWnd::WriteSimpleText(LPCWSTR text)
 }
 
 // Write a Unicode string
-void FrotzWnd::WriteText(const unsigned short* text, int len)
+void FrotzWnd::WriteText(const unsigned short* text, INT_PTR len)
 {
-  if (len == 0)
+  if (len <= 0)
     return;
+  int textLength = len > INT_MAX ? INT_MAX : static_cast<int>(len);
 
   switch (m_fontType)
   {
   case TextFont:
     {
-      CSize size = m_textOut.GetTextExtent(m_dc.GetSafeHdc(),(LPCWSTR)text,len);
+      CSize size = m_textOut.GetTextExtent(m_dc.GetSafeHdc(),(LPCWSTR)text,textLength);
       size.cy = m_fontSize.cy;
 
       // Get the text rectangle, and adjust for any overhang (e.g. an italic font)
       CRect rect(GetTextPoint(),size);
       rect.left += m_lastOver;
-      m_lastOver = GetOverhang(text[len-1]);
+      m_lastOver = GetOverhang(text[textLength-1]);
       rect.right += m_lastOver;
 
       m_textOut.TextOut(m_dc.GetSafeHdc(),0,0,
-        (LPCWSTR)text,len,rect,!m_current.backTransparent);
+        (LPCWSTR)text,textLength,rect,!m_current.backTransparent);
     }
     break;
   case FixedFont:
     {
       CSize size(0,0);
-      ::GetTextExtentPoint32W(m_dc.GetSafeHdc(),(LPCWSTR)text,len,&size);
+      ::GetTextExtentPoint32W(m_dc.GetSafeHdc(),(LPCWSTR)text,textLength,&size);
       size.cy = m_fontSize.cy;
 
       CRect rect(GetTextPoint(),size);
       ::ExtTextOutW(m_dc.GetSafeHdc(),0,0,
-        m_current.backTransparent ? 0 : ETO_OPAQUE,rect,(LPCWSTR)text,len,NULL);
+        m_current.backTransparent ? 0 : ETO_OPAQUE,rect,(LPCWSTR)text,textLength,NULL);
     }
     break;
   case GraphicsFont:
-    for (int i = 0; i < len; i++)
+    for (int i = 0; i < textLength; i++)
       WriteGfxSymbol(text[i]);
     break;
   }
 }
 
 // Get the width of a Unicode string
-int FrotzWnd::GetTextWidth(const unsigned short* text, int len)
+int FrotzWnd::GetTextWidth(const unsigned short* text, INT_PTR len)
 {
   if (len > 0)
   {
+    int textLength = len > INT_MAX ? INT_MAX : static_cast<int>(len);
     switch (m_fontType)
     {
     case TextFont:
-      return m_textOut.GetTextExtent(m_dc.GetSafeHdc(),(LPCWSTR)text,len).cx;
+      return m_textOut.GetTextExtent(m_dc.GetSafeHdc(),(LPCWSTR)text,textLength).cx;
     case FixedFont:
       {
         CSize size(0,0);
-        if (::GetTextExtentPoint32W(m_dc.GetSafeHdc(),(LPCWSTR)text,len,&size))
+        if (::GetTextExtentPoint32W(m_dc.GetSafeHdc(),(LPCWSTR)text,textLength,&size))
           return size.cx;
       }
       break;
@@ -1087,9 +1094,9 @@ FrotzWnd::Input::Input(Type t, int i, bool m, int x, int y)
 // Constructor
 FrotzWnd::UnicodeString::UnicodeString(const unsigned short* str)
 {
-  int len = wcslen((LPCWSTR)str);
+  INT_PTR len = static_cast<INT_PTR>(wcslen((LPCWSTR)str));
   SetSize(0,len);
-  for (int i = 0; i < len; i++)
+  for (INT_PTR i = 0; i < len; i++)
     Add(str[i]);
 }
 
@@ -1109,11 +1116,14 @@ FrotzWnd::UnicodeString& FrotzWnd::UnicodeString::operator=(const UnicodeString&
 // Convert to an ASCII string
 CString FrotzWnd::UnicodeString::ToAscii(void)
 {
-  int len = GetSize();
+  INT_PTR len = GetSize();
+  if (len > INT_MAX)
+    return CString();
+  int textLength = static_cast<int>(len);
   CString str;
-  ::WideCharToMultiByte(CP_ACP,0,(LPCWSTR)GetData(),len,
-    str.GetBufferSetLength(len),len,NULL,NULL);
-  str.ReleaseBuffer(len);
+  ::WideCharToMultiByte(CP_ACP,0,(LPCWSTR)GetData(),textLength,
+    str.GetBufferSetLength(textLength),textLength,NULL,NULL);
+  str.ReleaseBuffer(textLength);
   return str;
 }
 
