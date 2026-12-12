@@ -130,7 +130,7 @@ public:
 
   afx_msg BOOL OnHelpInfo(HELPINFO* pHelpInfo);
   afx_msg LRESULT OnDpiChanged(WPARAM, LPARAM);
-  afx_msg LONG OnResizePage(UINT, LONG);
+  afx_msg LRESULT OnResizePage(WPARAM, LPARAM);
 };
 
 class OptionsDisplayPage : public DarkModePropertyPage

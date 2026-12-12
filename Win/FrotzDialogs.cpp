@@ -25,9 +25,9 @@ extern FrotzApp theApp;
 // Call-back function for streaming into rich edit controls
 /////////////////////////////////////////////////////////////////////////////
 
-static DWORD CALLBACK RichStreamCB(DWORD dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
+static DWORD CALLBACK RichStreamCB(DWORD_PTR dwCookie, LPBYTE pbBuff, LONG cb, LONG *pcb)
 {
-  CFile* pFile = (CFile*)dwCookie;
+  CFile* pFile = reinterpret_cast<CFile*>(dwCookie);
   *pcb = pFile->Read(pbBuff,cb);
   return 0;
 }
@@ -70,7 +70,7 @@ void CRichInfo::SetText(int format, const CString& text)
   CMemFile inFile((BYTE*)((LPCTSTR)text),text.GetLength());
 
   EDITSTREAM stream;
-  stream.dwCookie = (DWORD)&inFile;
+  stream.dwCookie = reinterpret_cast<DWORD_PTR>(&inFile);
   stream.pfnCallback = RichStreamCB;
   StreamIn(format,stream);
 }
@@ -654,7 +654,7 @@ LRESULT OptionsDialog::OnDpiChanged(WPARAM wparam, LPARAM lparam)
   return 0;
 }
 
-LONG OptionsDialog::OnResizePage(UINT, LONG)
+LRESULT OptionsDialog::OnResizePage(WPARAM, LPARAM)
 {
   CPropertyPage* page = GetActivePage();
   page->MoveWindow(&m_page);
@@ -1025,7 +1025,7 @@ BOOL ScrollbackDialog::OnInitDialog()
   {
     CMemFile inFile((BYTE*)m_text,m_textLen*sizeof(WCHAR));
     EDITSTREAM stream;
-    stream.dwCookie = (DWORD)&inFile;
+    stream.dwCookie = reinterpret_cast<DWORD_PTR>(&inFile);
     stream.pfnCallback = RichStreamCB;
     m_edit.StreamIn(SF_TEXT|SF_UNICODE,stream);
   }

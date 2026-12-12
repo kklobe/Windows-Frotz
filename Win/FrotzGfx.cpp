@@ -373,7 +373,7 @@ FrotzGfx* FrotzGfx::LoadPNG(BYTE* data, int)
   FrotzGfx* graphic = NULL;
   png_bytep* rowPointers = NULL;
 
-  if (!png_check_sig(data,8))
+  if (png_sig_cmp(data,0,8) != 0)
     return NULL;
 
   png_structp png_ptr = png_create_read_struct

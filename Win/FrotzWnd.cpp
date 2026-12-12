@@ -1160,7 +1160,7 @@ void FrotzWnd::OnSize(UINT nType, int cx, int cy)
   CWnd::OnSize(nType,cx,cy);
 }
 
-void FrotzWnd::OnTimer(UINT nIDEvent) 
+void FrotzWnd::OnTimer(UINT_PTR nIDEvent) 
 {
   switch (nIDEvent)
   {
