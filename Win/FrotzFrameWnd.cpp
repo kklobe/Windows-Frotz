@@ -608,6 +608,7 @@ LRESULT FrotzFrameWnd::OnDpiChanged(WPARAM wparam, LPARAM lparam)
     h_font_width = (zbyte)m_clientWnd->GetCharWidth('0');
     h_font_height = (zbyte)m_clientWnd->GetFontHeight();
     m_clientWnd->ApplyTextSettings(savedText);
+    m_clientWnd->ResizeDisplay();
     m_clientWnd->InputType(FrotzWnd::Input::Reset);
   }
 
